@@ -149,11 +149,12 @@ requests, pushes to `v2`, a weekly schedule, and manual dispatch.
 
 Configure a repository Actions secret named `SNYK_TOKEN` on each of those
 repositories. The token must be able to test SBOMs in the
-`red-hat-openshift-data-science-rhods` Snyk organization. A same-repository
-pull request fails when Snyk finds a high or critical vulnerability or when
-the token is missing. Fork pull requests only generate and validate the SBOM,
-because GitHub does not pass secrets to workflows they trigger. Rust
-dependencies are not scanned by the GitHub import.
+`red-hat-openshift-data-science-rhods` Snyk organization. When the secret is
+missing, the workflow validates the SBOM and skips the scan instead of failing.
+When the secret is set, the workflow fails if Snyk finds a high or critical
+vulnerability. Fork pull requests only generate and validate the SBOM, because
+GitHub does not pass secrets to workflows they trigger. Rust dependencies are
+not scanned by the GitHub import.
 
 ## Architecture
 
