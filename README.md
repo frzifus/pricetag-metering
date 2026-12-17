@@ -142,20 +142,28 @@ make test-e2e   # e2e tests (requires the service, PostgreSQL, and Redis to be u
 ### Rust dependency scanning
 
 The `Rust dependency scan` GitHub Actions workflow generates a CycloneDX SBOM
-from `metering-admission/Cargo.toml` and `Cargo.lock`, then runs `snyk sbom test`
-against the RHOAI Snyk organization. It runs for
-`redhat-et/pricetag-metering` and `opendatahub-io/ai-metering-service` on pull
-requests, pushes to `v2`, a weekly schedule, and manual dispatch.
+from `metering-admission/Cargo.toml` and `Cargo.lock` and scans it in the RHOAI
+Snyk organization. The job runs for `redhat-et/pricetag-metering`,
+`opendatahub-io/ai-metering-service`, and
+`red-hat-data-services/ai-metering-service`.
 
-Configure a repository Actions secret named `SNYK_TOKEN` on each of those
-repositories. The token must be able to test SBOMs in the
-`red-hat-openshift-data-science-rhods` Snyk organization. A trusted run
-(same-repository pull request, push to `v2`, weekly schedule, or manual
-dispatch) fails when that secret is missing, and it fails when Snyk finds a
-high or critical vulnerability. A green `snyk-rust` check on a trusted run
-means `snyk sbom test` completed. Fork pull requests only generate and
-validate the SBOM, because GitHub does not pass secrets to workflows they
-trigger. Rust dependencies are not scanned by the GitHub import.
+Configure a repository Actions secret named `SNYK_TOKEN` on each repository
+that runs the job. The token must belong to the
+`red-hat-openshift-data-science-rhods` Snyk organization. A trusted run fails
+when that secret is missing. Same-repository pull requests, and every trusted
+run on `redhat-et/pricetag-metering`, run `snyk sbom test` and fail when Snyk
+finds a high or critical vulnerability. Pushes to `v2`, the weekly schedule,
+and manual dispatch on the two `ai-metering-service` repositories run
+`snyk sbom monitor`, which records the Rust dependencies as a Snyk project for
+triage. A green `snyk-rust` check on a trusted run means that Snyk command
+completed. Fork pull requests only generate and validate the SBOM, because
+GitHub does not pass secrets to workflows they trigger.
+
+The GitHub import scans Go modules for a repository that has been added in
+Snyk. It does not scan these Rust dependencies. `opendatahub-io/ai-metering-service`
+is the imported Go project. `red-hat-data-services/ai-metering-service` still
+has to be selected with Add projects, then GitHub, before its Go modules are
+scanned. Secrets do not carry across these GitHub organizations.
 
 ## Architecture
 

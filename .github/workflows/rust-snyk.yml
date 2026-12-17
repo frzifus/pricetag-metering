@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   snyk-rust:
-    if: github.repository == 'redhat-et/pricetag-metering' || github.repository == 'opendatahub-io/ai-metering-service'
+    if: github.repository == 'redhat-et/pricetag-metering' || github.repository == 'opendatahub-io/ai-metering-service' || github.repository == 'red-hat-data-services/ai-metering-service'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -59,7 +59,15 @@ jobs:
           SNYK_CFG_ORG: red-hat-openshift-data-science-rhods
         run: |
           if [ -z "$SNYK_TOKEN" ]; then
-            echo '::error title=SNYK_TOKEN is not configured::Rust dependencies were not scanned. Add the SNYK_TOKEN repository secret to run snyk sbom test.'
+            echo '::error title=SNYK_TOKEN is not configured::Rust dependencies were not scanned. Add the SNYK_TOKEN repository secret to run the Rust Snyk scan.'
             exit 1
           fi
-          snyk sbom test --file=metering-admission/metering-admission.cdx.json --severity-threshold=high
+          sbom=metering-admission/metering-admission.cdx.json
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REPOSITORY" = "redhat-et/pricetag-metering" ]; then
+            snyk sbom test --file="$sbom" --severity-threshold=high
+          else
+            snyk sbom monitor --experimental \
+              --file="$sbom" \
+              --remote-repo-url="https://github.com/${GITHUB_REPOSITORY}" \
+              --target-reference="${GITHUB_REF_NAME}"
+          fi
