@@ -59,7 +59,7 @@ jobs:
           SNYK_CFG_ORG: red-hat-openshift-data-science-rhods
         run: |
           if [ -z "$SNYK_TOKEN" ]; then
-            echo '::warning title=SNYK_TOKEN is not configured::Rust dependencies were not scanned. The SBOM was generated and validated. Add the SNYK_TOKEN repository secret to run snyk sbom test.'
-            exit 0
+            echo '::error title=SNYK_TOKEN is not configured::Rust dependencies were not scanned. Add the SNYK_TOKEN repository secret to run snyk sbom test.'
+            exit 1
           fi
           snyk sbom test --file=metering-admission/metering-admission.cdx.json --severity-threshold=high
